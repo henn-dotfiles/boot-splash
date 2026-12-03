@@ -1,0 +1,7 @@
+#!/bin/sh
+# The i915 fbdev buffer still holds the BIOS logo (fbcon takeover is deferred), and
+# the kernel shows it whenever no compositor holds the display. Zero it while plymouth
+# still owns the screen, so everything after the splash is black.
+# dd stops with ENOSPC at the end of the buffer
+dd if=/dev/zero of=/dev/fb0 bs=1M 2>/dev/null
+exit 0

@@ -1,0 +1,3 @@
+[Daemon]
+# wait for i915 (loaded early via dracut) instead of drawing on simpledrm first: one draw, no handover blink
+UseSimpledrm=0

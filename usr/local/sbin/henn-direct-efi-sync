@@ -1,0 +1,21 @@
+#!/bin/sh
+# Copy the newest installed kernel + initramfs to the ESP for the firmware
+# "Ubuntu direct" boot entry (EFI stub, no shim/GRUB: keeps the OEM logo on screen).
+# Called from /etc/initramfs/post-update.d and /etc/kernel/postrm.d.
+set -e
+ESP_DIR=/boot/efi/EFI/henn-direct
+
+newest=$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|^/boot/vmlinuz-||' | sort -V | tail -n1)
+[ -n "$newest" ] || exit 0
+# a postrm run gets the removed version as $1: never copy that one
+[ -f "/boot/initrd.img-$newest" ] || { echo "henn-direct-efi: no initrd for $newest, skipping" >&2; exit 0; }
+
+mountpoint -q /boot/efi || { echo "henn-direct-efi: /boot/efi not mounted" >&2; exit 1; }
+mkdir -p "$ESP_DIR"
+cp "/boot/vmlinuz-$newest" "$ESP_DIR/vmlinuz.efi.new"
+cp "/boot/initrd.img-$newest" "$ESP_DIR/initrd.img.new"
+sync
+mv "$ESP_DIR/vmlinuz.efi.new" "$ESP_DIR/vmlinuz.efi"
+mv "$ESP_DIR/initrd.img.new" "$ESP_DIR/initrd.img"
+echo "$newest" > "$ESP_DIR/version"
+echo "henn-direct-efi: ESP now boots $newest" >&2
